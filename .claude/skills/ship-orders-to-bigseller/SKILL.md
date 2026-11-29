@@ -71,6 +71,7 @@ description: 用 Claude in Chrome 處理 mo店+／Coupang（格魯維爾、丹�
      - ⚠️ 那個分頁網址是 `about:blank`，Claude in Chrome 不能截圖、讀文字或執行 JS（2026-11-29 實測）。改在 Wing 分頁先包住 `window.open`，把開出的視窗存起來，再按該單的「列印寄件單」：
        `window.__origOpen=window.open; window.open=function(...a){const w=window.__origOpen.apply(this,a); window.__lbl=w; return w;}`
      - 等約 3 秒，從 Wing 分頁讀 `window.__lbl.document.documentElement.outerHTML`（同源可讀）；`#ctl00_Bill1_lblC2BPinCode` 就是完整 12 碼運單號。用 Blob＋`<a download>` 存成 `{yyyyMMdd}_{HHMMSS}_{統編}_coupang_7-11.html`，存完把 `window.open` 還原。
+     - HTML 只是轉檔的中間檔：直接從「下載」資料夾讀它轉成 PDF 存進 Data，**HTML 不複製進 Data**。轉好、確認 PDF 讀得到運單號後，把「下載」裡的 HTML 移到資源回收筒（使用者 2026-11-29 決定）。
      - 出貨成功視窗按完「列印寄件單」會關掉；到「配送指示」分頁用該單的「列印寄件單」按鈕即可（不要先重新載入，否則包住的 `window.open` 會失效）。
      - DeliveryList 的收件地址是遮罩的；7-11 門市名稱和地址用 Wing 訂單列上的「7-11 XX」＋地址，寫成「7-11 XX門市 {地址}」。
    - 檔名：`{yyyyMMdd}_{HHMMSS}_{統編}_coupang_{物流}.pdf`。
