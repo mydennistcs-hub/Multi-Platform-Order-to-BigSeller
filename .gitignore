@@ -27,3 +27,6 @@ Thumbs.db
 # .claude/ 只把專案 skill 納入版控（2026-11-17），其餘（如 settings.local.json）仍排除
 .claude/*
 !.claude/skills/
+
+# QtWebEngine (Chromium crashpad) 自動產生的錯誤記錄
+debug.log
