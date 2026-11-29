@@ -47,6 +47,7 @@ description: 用 Claude in Chrome 處理 mo店+／Coupang（格魯維爾、丹�
 後台：`https://3p.momo.com.tw/FrameServlet.do` → 訂單 → E001訂單管理。
 
 1. 「訂單出貨」計數區點超取或第三方的「未印單」，列出訂單。
+   - ⚠️ 首頁「未延遲 超取 N」同時算已印單和未印單。N 不是 0 時，一定要點開看彈窗裡「7-11／全家 未印單」的數字（或直接看 E001「未出貨」分頁筆數），不能因為數字跟上次一樣就判斷沒有新單（2026-11-29 曾因此漏報 2 張新單）。
 2. 每張單：「操作」→「可出貨」→ 勾選全部品項 →（先問使用者）→「確認提交」。
 3. 出貨成功視窗依序按「列印標籤」「列印明細」，第三方（新竹貨運）另有「列印出貨總表」。第三方視窗的出貨／回收地址要是 18 號 8 樓。
 4. 漏下載的檔案：到「配送中」用訂單編號搜尋 →「操作 → 重新列印」補，不會改狀態。
@@ -67,6 +68,11 @@ description: 用 Claude in Chrome 處理 mo店+／Coupang（格魯維爾、丹�
    - 宅配（新竹）：「列印寄件單」只把 PDF 載進頁面，不會存檔，要從頁面另存。PDF 在頁面的 `iframe[src^="blob:"]` 裡：用 JS `fetch` 該 blob，確認開頭是 `%PDF-` 後用 `<a download>` 存成下面的檔名。
    - ⚠️ 按過「列印寄件單」後，頁面常會卡住，之後的點擊都沒反應（2026-11-22 實測）。每印完一張就重新載入頁面，再印下一張或做其他操作。
    - 7-11：寄件單開在空白新分頁，另存成 HTML 後用 `api_sync/qt_html_pdf.py` 轉 A4 PDF。
+     - ⚠️ 那個分頁網址是 `about:blank`，Claude in Chrome 不能截圖、讀文字或執行 JS（2026-11-29 實測）。改在 Wing 分頁先包住 `window.open`，把開出的視窗存起來，再按該單的「列印寄件單」：
+       `window.__origOpen=window.open; window.open=function(...a){const w=window.__origOpen.apply(this,a); window.__lbl=w; return w;}`
+     - 等約 3 秒，從 Wing 分頁讀 `window.__lbl.document.documentElement.outerHTML`（同源可讀）；`#ctl00_Bill1_lblC2BPinCode` 就是完整 12 碼運單號。用 Blob＋`<a download>` 存成 `{yyyyMMdd}_{HHMMSS}_{統編}_coupang_7-11.html`，存完把 `window.open` 還原。
+     - 出貨成功視窗按完「列印寄件單」會關掉；到「配送指示」分頁用該單的「列印寄件單」按鈕即可（不要先重新載入，否則包住的 `window.open` 會失效）。
+     - DeliveryList 的收件地址是遮罩的；7-11 門市名稱和地址用 Wing 訂單列上的「7-11 XX」＋地址，寫成「7-11 XX門市 {地址}」。
    - 檔名：`{yyyyMMdd}_{HHMMSS}_{統編}_coupang_{物流}.pdf`。
 4. DeliveryList：在「配送指示」按「下載Excel」，下載檔名是 `DeliveryList(yyyy-MM-dd)_(0).xlsx`，複製進 Data 時改成 `DeliveryList_{yyyyMMddHHmmss}_{公司}.xlsx`。
    - ⚠️ 剛用 JS 存過寄件單或列印過的頁面，按「下載Excel」常常沒反應、什麼都沒下載（2026-11-22 實測）。重新載入頁面、回到「配送指示」再按一次，就能正常下載。按完要到下載資料夾確認檔案真的有出現。
