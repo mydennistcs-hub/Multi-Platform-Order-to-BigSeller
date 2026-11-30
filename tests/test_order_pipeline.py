@@ -331,6 +331,24 @@ class OrderPipelineTests(unittest.TestCase):
         self.assertEqual(mo["店铺SKU"], "0619-mo94234570")
         self.assertEqual(cp["店铺SKU"], "SKU-C-cou94234570")
 
+    def test_sku_already_suffixed_is_not_doubled(self):
+        logs = []
+        self.assertEqual(
+            converter._apply_sku_suffix("1308b-cou90154390", "-cou90154390", logs.append, "X"),
+            "1308b-cou90154390",
+        )
+        self.assertEqual(converter._apply_sku_suffix("1308b", "-cou90154390"), "1308b-cou90154390")
+        self.assertEqual(converter._apply_sku_suffix("0619-mo94234570", "-mo94234570"), "0619-mo94234570")
+        self.assertTrue(any("不再重複加" in m for m in logs))
+
+    def test_sku_with_other_company_suffix_warns_and_keeps_old_behavior(self):
+        logs = []
+        self.assertEqual(
+            converter._apply_sku_suffix("1308b-cou94234570", "-cou90154390", logs.append, "X"),
+            "1308b-cou94234570-cou90154390",
+        )
+        self.assertTrue(any("[警告]" in m for m in logs))
+
     def test_mo_file_tax_id_must_match_selected_company(self):
         with self.assertRaisesRegex(ValueError, "不符"):
             self._convert_for_company("丹尼書", "94234570")

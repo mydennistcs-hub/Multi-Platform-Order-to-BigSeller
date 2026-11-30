@@ -159,6 +159,23 @@ def coupang_sku_suffix(tax_id: str) -> str:
     return f"-cou{tax_id}"
 
 
+def _apply_sku_suffix(raw_sku: str, suffix: str, log=None, order_no: str = "") -> str:
+    """把公司後綴接到平台的商品代碼後面（v0.28，2026-11-30）。
+
+    平台後台的商品代碼有時已經填了完整店鋪 SKU（例：Wing 上填 1308b-cou90154390），
+    這時不再重複加。帶的是另一家公司的後綴時只發警告、照舊加上本公司後綴，
+    讓異常留在匯入檔裡給人看到，不自行猜測該用哪一個。
+    """
+    if raw_sku and raw_sku.endswith(suffix):
+        if log:
+            log(f"  {order_no}：商品代碼 [{raw_sku}] 已含後綴 {suffix}，不再重複加")
+        return raw_sku
+    if log and re.search(r"-(?:mo|cou)\d{8}$", raw_sku or ""):
+        log(f"  [警告] {order_no}：商品代碼 [{raw_sku}] 帶有其他公司的後綴，"
+            f"仍加上 {suffix}，請確認平台後台的商品代碼與公司是否正確")
+    return f"{raw_sku}{suffix}"
+
+
 # 舊常數保留（＝格魯維爾），供既有外部引用；轉檔一律改用依公司計算的後綴。
 SKU_SUFFIX   = mo_sku_suffix(COMPANIES[DEFAULT_COMPANY])
 COUPANG_SKU_SUFFIX   = coupang_sku_suffix(COMPANIES[DEFAULT_COMPANY])
@@ -863,7 +880,7 @@ def convert_orders(mo_path, template_path, pdf_paths, password, log, progress, c
                 "address": address,
                 "logistics": _cell(row, mo_cols["logistics"]),
                 "tracking": tracking,
-                "sku": f"{str(_cell(row, mo_cols['sku']) or '').strip()}{mo_suffix}",
+                "sku": _apply_sku_suffix(str(_cell(row, mo_cols['sku']) or '').strip(), mo_suffix, log, order_no),
                 "price": _as_number(_cell(row, mo_cols["price"])),
                 "qty": _as_number(_cell(row, mo_cols["qty"])),
                 # 訂單層級的實際入帳，用來算优惠；沒有欄位或空白時為 None
@@ -913,7 +930,7 @@ def convert_orders(mo_path, template_path, pdf_paths, password, log, progress, c
                 "address": _cell(row, coupang_cols["address"]),
                 "logistics": _cell(row, coupang_cols["logistics"]),
                 "tracking": tracking,
-                "sku": f"{raw_sku}{cou_suffix}",
+                "sku": _apply_sku_suffix(raw_sku, cou_suffix, log, order_no),
                 "price": _as_number(_cell(row, coupang_cols["price"])),
                 "qty": _as_number(_cell(row, coupang_cols["qty"])),
             })
