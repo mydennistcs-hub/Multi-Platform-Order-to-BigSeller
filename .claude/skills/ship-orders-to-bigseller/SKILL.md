@@ -36,7 +36,7 @@ description: 用 Claude in Chrome 處理 mo店+／Coupang（格魯維爾、丹�
 ## 2. 去重（每次動手前必做）
 
 1. **查 Data\**：讀 `Data\import_manual_order_*.xlsx`（模板 `import_manual_order_template_cn.xlsx` 除外）的「订单号」欄，列出已做好匯入檔的訂單編號。
-2. **查 BigSeller**（0970 的 BigSeller，`https://www.bigseller.com/web/order/index.htm?status=all`）：在「全部订单」用訂單編號批次搜尋（逗號分隔）。頁面一開始可能空白或一直轉圈：先開 `https://www.bigseller.com/web/index.htm`（會轉到首頁），再回訂單頁等約 10 秒。已匯入的單可能不在「待處理」，而是在「待打单」等其他分頁，所以要用全部订单搜尋。
+2. **查 BigSeller**（0970 的 BigSeller，`https://www.bigseller.com/web/order/index.htm?status=all`）：在「全部订单」開著「全局搜索」，**一次搜一個訂單號**。⚠️ 逗號分隔批次搜尋不可靠：2026-12-03 兩張單剛匯入成功，用逗號一起搜仍顯示「暂无数据」，分開搜才查得到。所以「暂无数据」只在逐筆搜尋時才算數。頁面一開始可能空白或一直轉圈：先開 `https://www.bigseller.com/web/index.htm`（會轉到首頁），再回訂單頁等約 10 秒。已匯入的單可能不在「待處理」，而是在「待打单」等其他分頁，所以要用全部订单搜尋。
 3. 平台上的新單扣掉上面兩者，剩下的才處理。
    - 已出貨、BigSeller 沒有、Data 也沒有匯入檔的單：只補做匯入檔，不再出貨。
    - Data 有匯入檔、BigSeller 沒有：提醒使用者匯入，不重做。
@@ -93,6 +93,9 @@ description: 用 Claude in Chrome 處理 mo店+／Coupang（格魯維爾、丹�
    - 只套用新下載的檔案，Data 裡 2026-11-21 以前的舊檔不改名（使用者決定）。
    - converter 讀的是 PDF 內容，不看檔名，改名不影響轉檔。
 2. 複製 `Data\import_manual_order_template_cn.xlsx` 成輸出檔：`import_manual_order_{yyyyMMdd}_{公司}{平台}[_補充].xlsx`，例如 `import_manual_order_20261117_格魯維爾mo店+.xlsx`。**模板本身不可修改。**
+   - **模板不見時**（2026-12-03 使用者整理 Data 時誤清掉）：先停下來問使用者，不要自己挑一份舊檔來用。`Data\backups\` 和 `doc_ref\` 裡的同名檔都是舊版或含範例資料，不是空白模板。
+   - 使用者 2026-12-03 同意的重建方式：拿**最近一次成功匯入 BigSeller 的輸出檔**，清空第 5 列以後的內容（前 4 列表頭與說明原樣保留），存回 `Data\import_manual_order_template_cn.xlsx`。格式就是已證實能匯入的那份；converter 寫入前本來也會清掉第 5 列以後的舊資料（`converter.py`「清除第 5 列起的舊資料」）。
+   - 重建後讀回確認：表頭 39 欄、第 5 列以後全空。
 3. 執行（`PYTHONIOENCODING=utf-8`，用專案 `.venv`）：
    ```
    .venv/Scripts/python.exe -X utf8 -c "import converter; converter.convert_orders(<mo店+ OrderExport 或 ''>, <輸出檔>, [<PDF...>], '<統編>', print, lambda *a: None, coupang_path=<DeliveryList 或 ''>, company='<格魯維爾|丹尼書>')"

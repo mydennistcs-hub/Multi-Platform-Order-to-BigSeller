@@ -55,6 +55,11 @@ BigSeller 目前啟用的店鋪暱稱完全一致；倉庫名稱與 SKU 後綴�
   - 舊檔不改名。
   - converter 讀的是 PDF 內容，不依賴檔名（2026-11-21 查過 `converter.py`）。
   - 規則見 skill 第 5 步第 1 點。
+- **2026-12-03 BigSeller 模板遺失與重建**（使用者同意）：
+  - 使用者整理 Data 時誤清掉 `Data\import_manual_order_template_cn.xlsx`（資源回收筒也沒有，該檔不在 git）。
+  - 重建方式：拿最近一次成功匯入的輸出檔（`import_manual_order_20261202_格魯維爾mo店+.xlsx`），清空第 5 列以後，存回原檔名。`Data\backups\` 和 `doc_ref\` 的同名檔是舊版或含範例資料，不拿來用。
+  - 之後模板不見時一樣先問使用者，再照這個方式重建。細節見 skill 第 5 步第 2 點。
+  - 同日發現：BigSeller 用逗號分隔批次搜尋訂單號會誤顯示「暂无数据」（剛匯入的單也查不到），去重和讀回都要逐筆搜尋。見 skill 第 2 步第 2 點。
 
 **mo店+ 出單到 BigSeller Excel 的標準流程（2026-11-12 實際跑過 4 張格魯維爾訂單）**：
 1. 用 Chrome 開 mo店+ 後台，先看右上角帳號名稱確認公司（格魯維爾＝Superior Choice-000，丹尼書＝Awesome Po-000）。
