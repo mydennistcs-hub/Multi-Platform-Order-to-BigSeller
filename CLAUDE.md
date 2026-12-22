@@ -60,6 +60,10 @@ BigSeller 目前啟用的店鋪暱稱完全一致；倉庫名稱與 SKU 後綴�
   - 重建方式：拿最近一次成功匯入的輸出檔（`import_manual_order_20261202_格魯維爾mo店+.xlsx`），清空第 5 列以後，存回原檔名。`Data\backups\` 和 `doc_ref\` 的同名檔是舊版或含範例資料，不拿來用。
   - 之後模板不見時一樣先問使用者，再照這個方式重建。細節見 skill 第 5 步第 2 點。
   - 同日發現：BigSeller 用逗號分隔批次搜尋訂單號會誤顯示「暂无数据」（剛匯入的單也查不到），去重和讀回都要逐筆搜尋。見 skill 第 2 步第 2 點。
+- **2026-12-22 skill 補兩個下載的坑**（使用者要求）：
+  - mo店+ 連續按「列印」時，Chrome 會擋自動下載多個檔案。畫面不會報錯，但第 2 張起都沒存到檔。這個網站設定 Claude in Chrome 改不了，要由使用者到 `chrome://settings/content/automaticDownloads` 允許 `https://3p.momo.com.tw`。0970022250 已設好，0966324019 還沒設。
+  - Coupang 全家寄件單：新分頁一打開就會自動跳出列印視窗，Wing 分頁會跟著卡住，要請使用者按「取消」。HTML 只是一張暫存 gif，取得後要馬上轉成 PDF。
+  - 細節見 skill 第 3 步第 3 點、第 4 步第 3 點。
 
 **mo店+ 出單到 BigSeller Excel 的標準流程（2026-11-12 實際跑過 4 張格魯維爾訂單）**：
 1. 用 Chrome 開 mo店+ 後台，先看右上角帳號名稱確認公司（格魯維爾＝Superior Choice-000，丹尼書＝Awesome Po-000）。
