@@ -87,7 +87,10 @@ description: 用 Claude in Chrome 處理 mo店+／Coupang（格魯維爾、丹�
    - 檔名：`{yyyyMMdd}_{HHMMSS}_{統編}_coupang_{物流}.pdf`。
 4. DeliveryList：在「配送指示」按「下載Excel」，下載檔名是 `DeliveryList(yyyy-MM-dd)_(0).xlsx`，複製進 Data 時改成 `DeliveryList_{yyyyMMddHHmmss}_{公司}.xlsx`。
    - ⚠️ 剛用 JS 存過寄件單或列印過的頁面，按「下載Excel」常常沒反應、什麼都沒下載（2026-11-22 實測）。重新載入頁面、回到「配送指示」再按一次，就能正常下載。按完要到下載資料夾確認檔案真的有出現。
-   - 重新載入後還是下載不了，才讀頁面內容在本機重建。
+   - ⚠️ 重新載入也沒用、下載資料夾沒有檔案時，可能是被 Chrome 的「自動下載多個檔案」擋掉（2026-12-25 實測：同一頁剛存過新竹寄件單，接著按「下載Excel」，下載被取消，畫面沒有任何錯誤）。
+     - 處理方式跟 mo店+ 一樣（見第 3 步第 3 點）：請使用者在該 Chrome 開 `chrome://settings/content/automaticDownloads`，把 `https://wing.coupang.com` 加進「允許」。這個設定只能由使用者自己改。0970022250 已於 2026-12-25 設好；0966324019 還沒設過。
+     - 設好之後，用 JS 在頁面裡 `fetch` 下載管理員的網址（`/fcc/download-manager/download/{requestId}/{id}`），確認開頭是 `PK`（xlsx），再用 Blob＋`<a download>` 存檔。
+   - 以上都試過還是下載不了，才讀頁面內容在本機重建。
 5. 7-11 運單號：Excel 只有前 8 碼，完整 12 碼在寄件單「交貨便服務代碼」。converter 讀得到寄件單時會自動補齊，轉完要讀回確認。
 6. Surfshark 固定 IP 有連上時，也可以改用 API 主控台（`啟動API主控台.bat`）走 ①②③。
 

@@ -64,6 +64,10 @@ BigSeller 目前啟用的店鋪暱稱完全一致；倉庫名稱與 SKU 後綴�
   - mo店+ 連續按「列印」時，Chrome 會擋自動下載多個檔案。畫面不會報錯，但第 2 張起都沒存到檔。這個網站設定 Claude in Chrome 改不了，要由使用者到 `chrome://settings/content/automaticDownloads` 允許 `https://3p.momo.com.tw`。0970022250 已設好，0966324019 還沒設。
   - Coupang 全家寄件單：新分頁一打開就會自動跳出列印視窗，Wing 分頁會跟著卡住，要請使用者按「取消」。HTML 只是一張暫存 gif，取得後要馬上轉成 PDF。
   - 細節見 skill 第 3 步第 3 點、第 4 步第 3 點。
+- **2026-12-25 skill 補 Wing 下載 Excel 被擋**（使用者要求）：
+  - Wing「下載Excel」（DeliveryList）也會被 Chrome「自動下載多個檔案」擋掉。下載被取消，畫面不報錯。
+  - 由使用者把 `https://wing.coupang.com` 加進 `chrome://settings/content/automaticDownloads` 的「允許」。0970022250 已設好，0966324019 還沒設。
+  - 設好後在頁面用 JS 抓下載管理員的網址存檔。細節見 skill 第 4 步第 4 點。
 
 **mo店+ 出單到 BigSeller Excel 的標準流程（2026-11-12 實際跑過 4 張格魯維爾訂單）**：
 1. 用 Chrome 開 mo店+ 後台，先看右上角帳號名稱確認公司（格魯維爾＝Superior Choice-000，丹尼書＝Awesome Po-000）。
